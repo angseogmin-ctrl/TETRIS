@@ -8,6 +8,8 @@ def Explanation_rule():
     print("'a' = 도형 왼쪽으로 이동")
     print("'d' = 도형 오른쪽으로 이동")
     print("'q' = 도형 왼쪽으로 돌리기")
+    print("'e' = 도형 무르기")
+    print("'f' = 무른 도형 사용하기")
     print()
 def Print_Game_Board():
     for i_index , i in enumerate(ground):
@@ -20,11 +22,31 @@ def Print_Game_Board():
                 print("▫", end=(" "))
             elif j == 3:
                 print("=", end=(" "))
-        print("-" , i_index , end=(""))
+        print("|" , end=(" "))
         if i_index == 1:
-            print(" 목표 점수 : 100점" , end=("")) 
+            print(" 목표 점수 : 100점" , end=(" ")) 
         if i_index == 2:
-            print(" 현재 점수 : " , total_score , end=(""))
+            print(" 현재 점수 : " , total_score , end=(" "))
+        if i_index == 3 and keep_count == 1:
+            print("저장된 도형" , end=(""))
+        if i_index == 4 and keep_count == 1:
+            for q in keep_ground_print[0]:
+                if q == 2:
+                    print("□", end=(" "))
+                else:
+                    print("■", end=(" "))
+        if i_index == 5 and keep_count == 1:
+            for q in keep_ground_print[1]:
+                if q == 2:
+                    print("□", end=(" "))
+                else:
+                    print("■", end=(" "))        
+        if i_index == 6 and keep_count == 1:
+            for q in keep_ground_print[2]:
+                if q == 2:
+                    print("□", end=(" "))
+                else:
+                    print("■", end=(" "))  
         print()
 def Ground_set():
     ground = []
@@ -240,8 +262,24 @@ def break_block():
     return 30 * (0 if counter == 0 else counter)
 def game_over():
     return 1 if sum(ground[5]) else 0
+def keep():
+    global keep_count , keep_ground_print , keep_ground
+    if keep_count != 1:
+        keep_count += 1
+        intillgence = find()
+        for i in ground[0:3]:
+            tmp = []
+            for j_index , j in enumerate(i):
+                if j_index in intillgence[2]:
+                    tmp.append(j)
+            keep_ground_print.append(tmp)
+        keep_ground = ground[0:3]
+    else:
+        print("이미 무르기를 사용했습니다!!")
+        Print_Game_Board()
+        Interactions()
 def Interactions():
-    global now_shape,turn_count,count_move,total_score
+    global now_shape,turn_count,count_move,total_score,keep_count,keep_ground_print,keep_turn_count,keep_now_shape
     print()
     order = input("키보드로 조작해주세요-->")
     if order == "r":
@@ -276,10 +314,30 @@ def Interactions():
             else:
                 Print_Game_Board()
                 Interactions()
-total_score = 0
-ground = []
-turn_count = 0
-count_move = 0
+    elif order == "e":
+        keep()
+        keep_turn_count = turn_count
+        keep_now_shape = now_shape
+        turn_count = 0
+        count_move = 0
+        now_shape = Create_Shapes()
+        Print_Game_Board()
+        Interactions()
+    elif order == "f":
+        if keep_count == 1:
+            ground[0:3] = keep_ground
+            keep_count = 0
+            turn_count = keep_turn_count
+            now_shape = keep_now_shape
+            keep_ground_print = []
+            Print_Game_Board()
+            Interactions()
+        else:
+            print("저장하지않고 불러올 수 없습니다!!")
+            Print_Game_Board()
+            Interactions()
+keep_turn_count , keep_now_shape , keep_count , total_score , turn_count , count_move = 0 , 0 , 0 , 0 , 0 , 0
+keep_ground , ground , keep_ground_print= [] , [] , []
 Explanation_rule()
 ground = Ground_set()
 now_shape = Create_Shapes()
